@@ -1,0 +1,8 @@
+,value
+skewness (volatility),3.718
+skewness (log volatility),0.195
+excess kurtosis (volatility),21.416
+excess kurtosis (log volatility),0.911
+share of days with VIX > 30 (train),0.107
+share of days with VIX > 30 (validation),0.114
+share of days with VIX > 30 (test),0.052

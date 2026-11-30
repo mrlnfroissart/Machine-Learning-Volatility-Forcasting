@@ -1,0 +1,9 @@
+# Versions tested for the synthetic-data run. After installing on your machine,
+# replace this file with the exact versions you use:  pip freeze > requirements.txt
+pandas==3.0.5
+numpy==2.5.3
+scikit-learn==1.9.1
+scipy==1.18.1
+matplotlib==3.11.2
+pytest==9.1.1
+yfinance  # pin the installed version with pip freeze before submitting
