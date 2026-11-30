@@ -1,4 +1,4 @@
-"""Step 4: exploratory data analysis -> report/figures/ and results/eda_summary.csv
+"""Step 4: exploratory data analysis -> report/figures/fig1..fig4 and results/eda_summary.csv
 
 Run from the project root:  python -m src.eda
 
@@ -54,8 +54,10 @@ def save(fig, name: str) -> None:
 def fig_target_distribution(train: pd.DataFrame) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(7, 2.6))
     vol = 100 * np.sqrt(252) * np.exp(train["y"])   # target back to annualised %
-    axes[0].hist(vol, bins=80, color=BLUE, edgecolor="white", linewidth=0.3)
-    axes[0].set(title="Next-week volatility", xlabel="Annualised volatility (%)", ylabel="Asset-days")
+    cap = vol.quantile(0.995)  # long right tail: show 99.5% of weeks, say so in the label
+    axes[0].hist(vol[vol <= cap], bins=60, color=BLUE, edgecolor="white", linewidth=0.3)
+    axes[0].set(title="Next-week volatility", xlabel=f"Annualised volatility (%), 99.5% of weeks (max {vol.max():.0f}%)",
+                ylabel="Asset-days")
     axes[1].hist(train["y"], bins=80, color=BLUE, edgecolor="white", linewidth=0.3)
     axes[1].set(title="Log of next-week volatility (model target)", xlabel="log daily volatility")
     fig.suptitle("Target distribution, training period 2008-2018, all assets", x=0.01, y=1.06, ha="left", color=INK)
@@ -113,21 +115,6 @@ def fig_correlation(train: pd.DataFrame) -> None:
     save(fig, "fig4_correlation")
 
 
-def fig_rows_removed(report: pd.DataFrame) -> None:
-    # rows_removed counts each row once; summing the rule columns would double
-    # count rows that break several rules (high < low also breaks two others).
-    r = report.set_index("ticker")["rows_removed"].sort_values()
-    fig, ax = plt.subplots(figsize=(5, 2.8))
-    ax.barh(r.index, r.values, color=BLUE, height=0.6)
-    for y, v in enumerate(r.values):
-        ax.text(v, y, f" {int(v)}", va="center", color=INK2, fontsize=8)
-    ax.set(xlabel="Rows removed by the cleaning rules")
-    ax.xaxis.get_major_locator().set_params(integer=True)
-    ax.grid(axis="y", visible=False)
-    ax.set_title("Bad bars removed per ETF", loc="left")
-    save(fig, "fig5_rows_removed")
-
-
 def summary_table(feats: pd.DataFrame, train: pd.DataFrame) -> pd.DataFrame:
     vol = np.exp(train["y"])
     rows = {
@@ -149,14 +136,12 @@ def summary_table(feats: pd.DataFrame, train: pd.DataFrame) -> pd.DataFrame:
 
 def main() -> None:
     feats = pd.read_csv(config.FEATURES, parse_dates=["date"])
-    report = pd.read_csv(config.QUALITY_REPORT)
     train = feats[feats.date <= config.TRAIN_END]
 
     fig_target_distribution(train)
     fig_vol_over_time(feats)
     fig_autocorrelation(train)
     fig_correlation(train)
-    fig_rows_removed(report)
 
     config.RESULTS.mkdir(parents=True, exist_ok=True)
     table = summary_table(feats, train)

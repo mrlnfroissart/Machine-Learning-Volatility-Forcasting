@@ -34,6 +34,24 @@ Target: at least 4 entries in total, at least 1 authored by each student.
 - **Fix:** plot the `rows_removed` column, which counts each row once.
 - **Verification:** new test assertion `rows_removed == 3`; the figure matches the report.
 
+## Entry 4: custom HAR estimator rejected by VotingRegressor (class order)
+
+- **Module:** M2/M3, `src/models.py`
+- **AI output:** `class HARPerAsset(BaseEstimator, RegressorMixin)`.
+- **Detection:** `VotingRegressor.fit` crashed with "The estimator HARPerAsset should be a regressor" on the first real run.
+- **Root cause:** recent scikit-learn versions read an estimator's type from its tags, built from the class hierarchy; the mixin must come before `BaseEstimator` or the regressor tag is lost. The class worked alone, so only combining models exposed it.
+- **Fix:** `class HARPerAsset(RegressorMixin, BaseEstimator)`.
+- **Verification:** the Voting ensemble fits and predicts; HAR results unchanged.
+
+## Entry 5: hyperparameter grids too narrow (optimum on the grid edge)
+
+- **Module:** M3, `src/models.py`
+- **AI output:** first grids: Ridge alpha 1e-4 to 1e2; tree depth up to 10 and min leaf down to 200; random forest depth up to 10.
+- **Detection:** reading the grid-search output: every best value sat on the edge of its grid (alpha = 100, depth = 10, min leaf = 200), so the true optimum could lie outside the searched range.
+- **Root cause:** grids were chosen before seeing the data size (about 27,600 training rows allows deeper trees and smaller leaves than assumed).
+- **Fix:** widened the grids twice. The tree (depth 8, leaf 100) now has an interior optimum. For Ridge, the wider grid showed the cross-validated QLIKE is flat (identical to 5 decimals) for alpha from 0.01 to 100: the penalty does not matter, so Ridge behaves like OLS on all features and "alpha = 100" must not be reported as a meaningful optimum. The forest's depth optimum (12) is interior; its remaining edges are near natural limits (0.2 of 12 columns = 2 features per split, leaves of 20 rows), and the cross-validation gain flattened (QLIKE 0.1912 to 0.1881).
+- **Verification:** `results/grid_search_*.csv` show the full search; validation QLIKE of the forest improved from 0.2281 to 0.2218.
+
 ---
 
 <!-- Template for new entries

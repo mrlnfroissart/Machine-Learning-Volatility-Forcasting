@@ -16,10 +16,11 @@ pip install -r requirements.txt
 | Step | Command | Output |
 | --- | --- | --- |
 | 1. Download raw data (needs internet, run once) | `python -m src.download` | `data/raw/etf_prices.csv`, `data/raw/vix.csv` |
-| 2. Tests (leakage and cleaning checks) | `python -m pytest -q` | 8 tests pass |
+| 2. Tests (leakage, cleaning, splits, metrics) | `python -m pytest -q` | 14 tests pass |
 | 3. Quality report and cleaning | `python -m src.clean` | `data/processed/panel_clean.csv`, `quality_report.csv` |
 | 4. Target and features | `python -m src.features` | `data/processed/features.csv` |
-| 5. Exploratory analysis | `python -m src.eda` | `report/figures/fig1..fig5`, `results/eda_summary.csv` |
+| 5. Exploratory analysis | `python -m src.eda` | `report/figures/fig1..fig4`, `results/eda_summary.csv` |
+| 6. Week 2 models (about 4 min) | `python -m src.week2` | `results/validation_results.csv`, grid-search tables, `fig5`, `fig6` |
 
 The tests run on synthetic data (`tests/fake_data.py`), so they do not need internet.
 
@@ -42,7 +43,7 @@ A 5-trading-day wall is dropped at each boundary because the target looks 5 days
 ## Layout
 
 ```
-src/            pipeline modules (config, download, clean, features, eda)
+src/            pipeline modules (config, download, clean, features, eda, evaluation, models, week2)
 tests/          unit tests and synthetic data generator
 notebooks/      exploration notebooks (optional)
 data/raw/       downloaded files (never edited by hand)

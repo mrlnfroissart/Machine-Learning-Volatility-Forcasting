@@ -1,0 +1,14 @@
+{
+  "Ridge": {
+    "model__alpha": 100.0
+  },
+  "Decision tree": {
+    "model__max_depth": 8,
+    "model__min_samples_leaf": 100
+  },
+  "Random forest": {
+    "model__max_depth": 12,
+    "model__max_features": 0.2,
+    "model__min_samples_leaf": 20
+  }
+}

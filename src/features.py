@@ -22,7 +22,7 @@ TARGET = "y"
 
 
 def garman_klass(df: pd.DataFrame) -> pd.Series:
-    """Daily Garman-Klass (1980) variance from open, high, low, close.
+    """Daily Garman-Klass variance from open, high, low, close.
 
     Uses ratios within one day, so split / dividend adjustments cancel out.
     Strictly positive whenever high > low (zero-range days are removed in clean.py).
